@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Práctica 1 — Lab Electrónica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--blue:#065A82;--teal:#0D9E8C;--mint:#02C39A;
+  --white:#FFFFFF;--offwhite:#D8EEF5;--gray:#6A9AB0;
+  --yellow:#F0C040;--orange:#E8773A;--dark2:#0D1F33;--card:#0D2235;
+  --red:#E84040;--purple:#7B5EA7;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--navy);font-family:'Segoe UI',Trebuchet MS,sans-serif;color:var(--white)}
+
+/* SLIDE SYSTEM */
+.slides{width:100%;height:100vh;position:relative}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;opacity:0;transition:opacity .4s}
+.slide.active{display:flex;opacity:1}
+.slide-inner{flex:1;padding:2.5rem 3rem 1rem;display:flex;flex-direction:column;gap:1rem;overflow:hidden}
+
+/* NAVIGATION */
+.nav{height:56px;background:var(--dark2);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;border-top:1px solid #1a3a4a;flex-shrink:0}
+.nav-arrows{display:flex;gap:10px}
+.nav-btn{padding:8px 22px;border:1px solid var(--teal);background:transparent;color:var(--teal);border-radius:6px;cursor:pointer;font-size:14px;transition:all .15s}
+.nav-btn:hover{background:var(--teal);color:var(--navy)}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.slide-counter{font-size:13px;color:var(--gray)}
+.progress-dots{display:flex;gap:6px;flex-wrap:wrap;max-width:60%;justify-content:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#1a3a4a;transition:all .2s;cursor:pointer}
+.dot.active{background:var(--teal);transform:scale(1.3)}
+.dot.done{background:var(--blue)}
+
+/* TYPOGRAPHY */
+.slide-title{font-size:2rem;font-weight:700;color:var(--white);line-height:1.2}
+.slide-title span{color:var(--teal)}
+.subtitle{font-size:1rem;color:var(--gray);margin-top:.3rem}
+.section-tag{display:inline-block;background:var(--teal);color:var(--navy);font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:1px;margin-bottom:.5rem}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid #1a3a4a;border-radius:12px;padding:1.2rem;position:relative}
+.card.accent-teal{border-color:var(--teal)}
+.card.accent-yellow{border-color:var(--yellow)}
+.card.accent-orange{border-color:var(--orange)}
+.card.accent-mint{border-color:var(--mint)}
+.card-label{font-size:.7rem;font-weight:700;letter-spacing:1px;margin-bottom:.4rem}
+.card-label.teal{color:var(--teal)}
+.card-label.yellow{color:var(--yellow)}
+.card-label.orange{color:var(--orange)}
+.card-label.mint{color:var(--mint)}
+.card h3{font-size:1rem;font-weight:600;margin-bottom:.4rem}
+.card p{font-size:.88rem;color:var(--offwhite);line-height:1.6}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.75rem}
+.col{display:flex;flex-direction:column;gap:1rem}
+
+/* OSCILLOSCOPE SCREEN */
+.osc-screen{background:#040D0D;border:2px solid var(--teal);border-radius:8px;position:relative;overflow:hidden;padding:1rem}
+.osc-screen canvas{display:block;width:100%;height:100%}
+.osc-label{position:absolute;font-family:'Consolas',monospace;font-size:.7rem;color:var(--mint)}
+.osc-label.tl{top:6px;left:8px}
+.osc-label.tr{top:6px;right:8px}
+.osc-label.bl{bottom:6px;left:8px}
+.osc-label.br{bottom:6px;right:8px}
+
+/* STEP LIST */
+.steps{display:flex;flex-direction:column;gap:.6rem}
+.step{display:flex;gap:.8rem;align-items:flex-start;padding:.8rem;background:var(--card);border-radius:8px;border-left:3px solid var(--teal)}
+.step.yellow{border-color:var(--yellow)}
+.step.orange{border-color:var(--orange)}
+.step.mint{border-color:var(--mint)}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0;background:var(--teal);color:var(--navy)}
+.step.yellow .step-num{background:var(--yellow)}
+.step.orange .step-num{background:var(--orange)}
+.step.mint .step-num{background:var(--mint)}
+.step-body strong{font-size:.9rem;display:block;margin-bottom:.15rem}
+.step-body span{font-size:.82rem;color:var(--offwhite);line-height:1.5}
+
+/* INTERACTIVE BUTTONS PANEL */
+.hw-panel{background:#050E0E;border:2px solid #1a3a4a;border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.hw-row{display:flex;gap:.4rem;flex-wrap:wrap}
+.hw-btn-sim{background:#2a3a3a;border:none;border-bottom:3px solid #111;border-radius:5px;color:#ccc;font-size:.7rem;padding:7px 8px;cursor:pointer;transition:all .12s;text-align:center;line-height:1.2;min-width:60px}
+.hw-btn-sim:hover{background:var(--teal);color:var(--navy);transform:translateY(-2px)}
+.hw-btn-sim:active{transform:translateY(1px);border-bottom-width:1px}
+.hw-btn-sim.autoset{background:#00336A;color:#7DC3FF}
+.hw-btn-sim.autoset:hover{background:#0066CC;color:white}
+.hw-btn-sim.runstop{background:#003300;color:#7DFF7D}
+.knob-sim{width:44px;height:44px;border-radius:50%;background:conic-gradient(from 200deg,#555,#888,#555);border:2px solid #333;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#aaa;transition:all .15s;flex-shrink:0}
+.knob-sim:hover{border-color:var(--teal)}
+.hw-section{font-size:.65rem;color:var(--gray);letter-spacing:1px;font-weight:600}
+.bnc-conn{width:30px;height:30px;border-radius:50%;border:3px solid #555;background:#111;display:flex;align-items:center;justify-content:center;font-size:.55rem;color:#888;cursor:pointer;transition:all .15s;flex-shrink:0}
+.bnc-conn.ch1{border-color:#FFCC00}
+.bnc-conn.ch2{border-color:#4499FF}
+.bnc-conn:hover{border-color:var(--mint)}
+
+/* INFO BOX */
+.info-box{background:var(--dark2);border:1px solid var(--teal);border-radius:8px;padding:1rem;min-height:90px;transition:all .3s}
+.info-box h4{font-size:.95rem;font-weight:600;margin-bottom:.4rem;color:var(--mint)}
+.info-box p{font-size:.83rem;color:var(--offwhite);line-height:1.6}
+.info-tip{display:inline-block;margin-top:.5rem;background:rgba(2,195,154,.15);border:1px solid var(--teal);color:var(--mint);font-size:.75rem;padding:3px 10px;border-radius:4px}
+
+/* COUPLING DEMO */
+.coupling-demo{display:flex;flex-direction:column;gap:.5rem}
+.coupling-btn{padding:.6rem 1.2rem;border-radius:8px;border:2px solid #1a3a4a;background:var(--card);color:var(--gray);cursor:pointer;font-size:.85rem;font-weight:600;transition:all .2s;text-align:left}
+.coupling-btn:hover{border-color:var(--teal)}
+.coupling-btn.active-dc{background:#062030;border-color:var(--teal);color:var(--teal)}
+.coupling-btn.active-ac{background:#2A1800;border-color:var(--orange);color:var(--orange)}
+.coupling-btn.active-gnd{background:#1a1a1a;border-color:var(--gray);color:var(--gray)}
+
+/* CALLOUT */
+.callout{background:rgba(2,195,154,.08);border-left:4px solid var(--mint);border-radius:0 8px 8px 0;padding:.8rem 1rem;font-size:.85rem;color:var(--offwhite);line-height:1.6}
+.callout strong{color:var(--mint)}
+.callout.warning{background:rgba(240,192,64,.08);border-color:var(--yellow)}
+.callout.warning strong{color:var(--yellow)}
+.callout.danger{background:rgba(232,64,64,.08);border-color:var(--red)}
+.callout.danger strong{color:var(--red)}
+
+/* SIGNAL WAVE CANVAS */
+canvas{display:block}
+
+/* PILL TAGS */
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:.72rem;font-weight:600}
+.pill.teal{background:rgba(13,158,140,.2);color:var(--teal);border:1px solid var(--teal)}
+.pill.yellow{background:rgba(240,192,64,.2);color:var(--yellow);border:1px solid var(--yellow)}
+.pill.orange{background:rgba(232,119,58,.2);color:var(--orange);border:1px solid var(--orange)}
+.pill.mint{background:rgba(2,195,154,.2);color:var(--mint);border:1px solid var(--mint)}
+
+/* MEASURE DISPLAY */
+.measure-display{background:#040D0D;border:1px solid #1a3a4a;border-radius:6px;padding:.5rem .8rem;font-family:Consolas,monospace;font-size:.8rem;color:var(--mint);display:flex;flex-direction:column;gap:3px}
+.measure-row{display:flex;justify-content:space-between}
+.measure-label{color:var(--gray)}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:var(--blue);color:var(--white);padding:.5rem .7rem;text-align:left}
+td{padding:.5rem .7rem;border-bottom:1px solid #1a3a4a;color:var(--offwhite)}
+tr:nth-child(even) td{background:#0a1a28}
+tr:hover td{background:#0D2235}
+td:first-child{color:var(--mint);font-weight:600}
+
+/* ANIMATIONS */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .slide-inner > *{animation:fadeInUp .4s ease both}
+.slide.active .slide-inner > *:nth-child(1){animation-delay:.05s}
+.slide.active .slide-inner > *:nth-child(2){animation-delay:.1s}
+.slide.active .slide-inner > *:nth-child(3){animation-delay:.15s}
+.slide.active .slide-inner > *:nth-child(4){animation-delay:.2s}
+.slide.active .slide-inner > *:nth-child(5){animation-delay:.25s}
+
+/* TITLE SLIDE */
+.title-slide{background:linear-gradient(135deg,#060f1a 0%,#0a1628 50%,#051422 100%)}
+.title-slide .slide-inner{justify-content:center;align-items:flex-start;gap:.8rem}
+.big-title{font-size:3rem;font-weight:800;line-height:1.1}
+.big-title .accent{color:var(--teal)}
+.tag-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.screen-deco{position:absolute;right:3rem;top:50%;transform:translateY(-50%);opacity:.85}
+
+/* SCROLLABLE CONTENT */
+.scrollable{overflow-y:auto;flex:1}
+.scrollable::-webkit-scrollbar{width:4px}
+.scrollable::-webkit-scrollbar-thumb{background:var(--teal);border-radius:2px}
+
+/* SIGNAL TYPE CARDS */
+.signal-card{border-radius:10px;padding:1rem;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.signal-card:hover{transform:translateY(-3px)}
+.signal-card.dc{background:#061820;border-color:var(--teal)}
+.signal-card.ac{background:#1A0A00;border-color:var(--orange)}
+.signal-card.acdc{background:#1A1400;border-color:var(--yellow)}
+.signal-canvas{width:100%;height:60px;margin:.5rem 0}
+
+/* SPLIT LAYOUT */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;flex:1;overflow:hidden}
+.split.wide{grid-template-columns:1.2fr 1fr}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue);color:var(--white);border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:600}
+
+/* NUMBER CALLOUT */
+.big-num{font-size:2.5rem;font-weight:800;line-height:1}
+.big-num-label{font-size:.75rem;color:var(--gray);margin-top:2px}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:.5rem}
+.check-item{display:flex;gap:.7rem;align-items:center;padding:.7rem 1rem;background:var(--card);border-radius:8px;cursor:pointer;transition:all .2s;border:1px solid transparent}
+.check-item:hover{border-color:var(--teal)}
+.check-item.checked{background:#061820;border-color:var(--teal)}
+.check-box-ui{width:22px;height:22px;border-radius:5px;border:2px solid var(--gray);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.check-item.checked .check-box-ui{background:var(--teal);border-color:var(--teal);color:var(--navy);font-weight:700;font-size:.8rem}
+.check-item.checked span{color:var(--gray);text-decoration:line-through}
+.check-item span{font-size:.88rem}
+</style>
+</head>
+<body>
+
+<div class="slides" id="slides">
+
+<!-- ═══════════════ SLIDE 1: PORTADA ═══════════════ -->
+<div class="slide title-slide active" id="s0">
+  <div class="slide-inner" style="justify-content:center;gap:1.2rem">
+    <div class="tag-row">
+      <span class="badge">LAB DE ELECTRÓNICA ANALÓGICA Y DIGITAL</span>
+      <span class="badge" style="background:var(--teal);color:var(--navy)">PRÁCTICA 1</span>
+    </div>
+    <div class="big-title">Familiarización con el<br><span class="accent">equipo de laboratorio</span></div>
+    <p style="font-size:1.05rem;color:var(--gray);max-width:600px;line-height:1.6">
+      Aprenderás a usar el osciloscopio <strong style="color:var(--offwhite)">Tektronix TDS 1012</strong> y el generador de funciones <strong style="color:var(--offwhite)">OWON</strong> desde cero.
+    </p>
+    <div style="display:flex;gap:2rem;margin-top:.5rem">
+      <div><div class="big-num" style="color:var(--teal)">5</div><div class="big-num-label">Mediciones</div></div>
+      <div><div class="big-num" style="color:var(--yellow)">2</div><div class="big-num-label">Equipos</div></div>
+      <div><div class="big-num" style="color:var(--orange)">16</div><div class="big-num-label">Diapositivas</div></div>
+    </div>
+    <div class="callout" style="max-width:550px;margin-top:.5rem">
+      <strong>Para esta práctica:</strong> No es necesario saber electrónica de antemano. Sigue los pasos y todo saldrá bien.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 2: QUÉ HAREMOS ═══════════════ -->
+<div class="slide" id="s1">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">AGENDA</div>
+      <div class="slide-title">¿Qué haremos hoy?</div>
+      <div class="subtitle">Visión general de la práctica 1</div>
+    </div>
+    <div class="grid-2" style="flex:1">
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Conocer los equipos</strong><span>Osciloscopio TDS 1012 y generador OWON: para qué sirve cada uno</span></div></div>
+        <div class="step yellow"><div class="step-num">2</div><div class="step-body"><strong>Conectar correctamente</strong><span>Cable BNC del generador al CH 1 del osciloscopio</span></div></div>
+        <div class="step orange"><div class="step-num">3</div><div class="step-body"><strong>Medir señal DC</strong><span>Voltaje continuo — verás una línea plana en pantalla</span></div></div>
+      </div>
+      <div class="steps">
+        <div class="step mint"><div class="step-num">4</div><div class="step-body"><strong>Medir señal AC</strong><span>Voltaje alterno — verás la onda senoidal</span></div></div>
+        <div class="step yellow"><div class="step-num">5</div><div class="step-body"><strong>Señal AC + DC mezclada</strong><span>Separar las dos componentes cambiando el acoplamiento</span></div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-body"><strong>Medir frecuencia</strong><span>Con la función MEASURE automático del osciloscopio</span></div></div>
+      </div>
+    </div>
+    <div class="callout warning"><strong>Al final del lab:</strong> anotar los valores medidos, dibujar cada señal en papel milimetrado y simular en Tinkercad para el informe.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 3: QUÉ ES EL OSCILOSCOPIO ═══════════════ -->
+<div class="slide" id="s2">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">TEORÍA</div>
+      <div class="slide-title">¿Qué es el <span>osciloscopio</span>?</div>
+      <div class="subtitle">Un instrumento que "dibuja" señales eléctricas en tiempo real</div>
+    </div>
+    <div class="split" style="flex:1">
+      <div class="col">
+        <div class="card accent-teal">
+          <div class="card-label teal">DEFINICIÓN SIMPLE</div>
+          <p>Es como un <strong>televisor de señales eléctricas</strong>. Muestra en su pantalla cómo cambia el voltaje a lo largo del tiempo. En vez de ver una imagen, ves la forma de la señal eléctrica.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label teal">EJE VERTICAL (Y)</div>
+            <div style="font-size:1.4rem;font-weight:800;color:var(--teal);margin:.3rem 0">VOLTAJE</div>
+            <p>Cuánto sube o baja la señal. Se mide en Voltios (V) o milivoltios (mV).</p>
+          </div>
+          <div class="card">
+            <div class="card-label yellow">EJE HORIZONTAL (X)</div>
+            <div style="font-size:1.4rem;font-weight:800;color:var(--yellow);margin:.3rem 0">TIEMPO</div>
+            <p>Qué tan rápido cambia la señal. Se mide en segundos (s), milisegundos (ms) o microsegundos (µs).</p>
+          </div>
+        </div>
+        <div class="callout"><strong>Modelo del lab:</strong> Tektronix TDS 1012 — 2 canales, 100 MHz, 1 GS/s (mil millones de muestras por segundo)</div>
+      </div>
+      <div class="col">
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:.5rem">
+          <div class="card-label mint">PANTALLA EN VIVO — Onda senoidal AC</div>
+          <div class="osc-screen" style="flex:1;min-height:160px">
+            <canvas id="oscDemo" width="400" height="160"></canvas>
+            <div class="osc-label tl">CH1  500mV/div</div>
+            <div class="osc-label tr">M 500µs</div>
+            <div class="osc-label bl">f=1.000kHz</div>
+            <div class="osc-label br">Vpp=2.00V</div>
+          </div>
+          <div class="measure-display">
+            <div class="measure-row"><span class="measure-label">Pk-Pk</span><span>2.000 V</span></div>
+            <div class="measure-row"><span class="measure-label">Freq</span><span>1.000 kHz</span></div>
+            <div class="measure-row"><span class="measure-label">RMS ciclo</span><span>707.1 mV</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 4: BOTONES OSCILOSCOPIO ═══════════════ -->
+<div class="slide" id="s3">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">INTERACTIVO</div>
+      <div class="slide-title">Botones del osciloscopio — <span>TDS 1012</span></div>
+      <div class="subtitle">Haz clic en cualquier botón para ver qué hace</div>
+    </div>
+    <div class="split wide" style="flex:1">
+      <div class="col">
+        <div class="hw-panel">
+          <div class="hw-section">MENÚS PRINCIPALES</div>
+          <div class="hw-row">
+            <button class="hw-btn-sim" onclick="oscInfo('saverecall')">SAVE/<br>RECALL</button>
+            <button class="hw-btn-sim" onclick="oscInfo('measure')">MEASURE</button>
+            <button class="hw-btn-sim" onclick="oscInfo('acquire')">ACQUIRE</button>
+            <button class="hw-btn-sim" onclick="oscInfo('utility')">UTILITY</button>
+            <button class="hw-btn-sim" onclick="oscInfo('cursor')">CURSOR</button>
+            <button class="hw-btn-sim" onclick="oscInfo('display')">DISPLAY</button>
+          </div>
+          <div class="hw-section" style="margin-top:.3rem">CANAL VERTICAL</div>
+          <div class="hw-row" style="align-items:center;gap:.6rem">
+            <button class="hw-btn-sim" style="background:#1a3a00;color:#7DFF7D" onclick="oscInfo('ch1menu')">CH 1<br>MENU</button>
+            <button class="hw-btn-sim" onclick="oscInfo('mathmenu')">MATH<br>MENU</button>
+            <button class="hw-btn-sim" onclick="oscInfo('ch2menu')">CH 2<br>MENU</button>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div class="knob-sim" onclick="oscInfo('voltsdiv')" title="VOLTS/DIV CH1">V</div>
+              <span style="font-size:.6rem;color:var(--gray)">VOLTS/DIV</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div class="knob-sim" onclick="oscInfo('voltsdiv2')" title="VOLTS/DIV CH2">V2</div>
+              <span style="font-size:.6rem;color:var(--gray)">VOLTS/DIV</span>
+            </div>
+          </div>
+          <div class="hw-row" style="align-items:center;gap:.6rem;margin-top:.3rem">
+            <div>
+              <div class="hw-section">HORIZONTAL</div>
+              <div style="display:flex;align-items:center;gap:.4rem;margin-top:.2rem">
+                <div class="knob-sim" onclick="oscInfo('secdiv')">H</div>
+                <div style="display:flex;flex-direction:column;gap:.2rem">
+                  <button class="hw-btn-sim" onclick="oscInfo('horizm')">HORIZ MENU</button>
+                  <button class="hw-btn-sim" onclick="oscInfo('setzero')">SET TO ZERO</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="hw-section">TRIGGER</div>
+              <div style="display:flex;align-items:center;gap:.4rem;margin-top:.2rem">
+                <div class="knob-sim" onclick="oscInfo('triglevel')">T</div>
+                <div style="display:flex;flex-direction:column;gap:.2rem">
+                  <button class="hw-btn-sim" onclick="oscInfo('trigmenu')">TRIG MENU</button>
+                  <button class="hw-btn-sim" onclick="oscInfo('set50')">SET TO 50%</button>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.3rem">
+              <button class="hw-btn-sim runstop" onclick="oscInfo('runstop')">RUN/<br>STOP</button>
+              <button class="hw-btn-sim" onclick="oscInfo('singleseq')">SINGLE<br>SEQ</button>
+              <button class="hw-btn-sim autoset" onclick="oscInfo('autoset')">AUTO<br>SET</button>
+            </div>
+          </div>
+          <div class="hw-section" style="margin-top:.3rem">CONECTORES</div>
+          <div class="hw-row" style="align-items:center;gap:.8rem">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div class="bnc-conn ch1" onclick="oscInfo('conn_ch1')">BNC</div>
+              <span style="font-size:.6rem;color:#FFCC00">CH 1</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div class="bnc-conn ch2" onclick="oscInfo('conn_ch2')">BNC</div>
+              <span style="font-size:.6rem;color:#4499FF">CH 2</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div class="bnc-conn" onclick="oscInfo('conn_ext')">BNC</div>
+              <span style="font-size:.6rem;color:var(--gray)">EXT TRIG</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div style="width:22px;height:22px;border-radius:50%;background:#ffaa00;cursor:pointer" onclick="oscInfo('probecomp')"></div>
+              <span style="font-size:.6rem;color:var(--gray)">PROBE COMP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="info-box" id="osc-info-box">
+          <h4>👆 Toca cualquier botón o perilla</h4>
+          <p>Haz clic en cualquier control del panel izquierdo para ver qué hace y cuándo usarlo en la práctica.</p>
+        </div>
+        <div class="callout warning" style="margin-top:.3rem"><strong>Los más importantes para la práctica:</strong> AUTOSET · CH 1 MENU · MEASURE · VOLTS/DIV · SEC/DIV · TRIGGER LEVEL</div>
+        <div class="osc-screen" style="flex:1;min-height:100px">
+          <canvas id="oscSmall" width="300" height="100"></canvas>
+          <div class="osc-label tl">CH1  500mV/div</div>
+          <div class="osc-label br">1.000kHz</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 5: GENERADOR ═══════════════ -->
+<div class="slide" id="s4">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">EQUIPOS</div>
+      <div class="slide-title">¿Qué es el <span>generador de funciones</span>?</div>
+      <div class="subtitle">El aparato que crea las señales que vamos a medir</div>
+    </div>
+    <div class="split" style="flex:1">
+      <div class="col">
+        <div class="card accent-orange">
+          <div class="card-label orange">FUNCIÓN PRINCIPAL</div>
+          <p>El generador <strong style="color:var(--offwhite)">crea señales eléctricas</strong> con las características que tú configures. Es la fuente de señal. El osciloscopio solo mide; el generador produce.</p>
+        </div>
+        <div class="card">
+          <div class="card-label teal">PARÁMETROS QUE PUEDES CONFIGURAR</div>
+          <div class="steps" style="margin-top:.4rem">
+            <div class="step orange" style="padding:.5rem .8rem"><div class="step-num" style="background:var(--orange)">∿</div><div class="step-body"><strong>Forma de onda</strong><span>Senoidal (Sine) — la usarás en toda la práctica</span></div></div>
+            <div class="step yellow" style="padding:.5rem .8rem"><div class="step-num" style="background:var(--yellow);color:var(--navy)">Hz</div><div class="step-body"><strong>Frecuencia</strong><span>1 kHz = 1000 ciclos por segundo</span></div></div>
+            <div class="step" style="padding:.5rem .8rem"><div class="step-num">Vpp</div><div class="step-body"><strong>Amplitud</strong><span>2 Vpp = voltaje pico a pico</span></div></div>
+            <div class="step mint" style="padding:.5rem .8rem"><div class="step-num" style="background:var(--mint);color:var(--navy)">DC</div><div class="step-body"><strong>Offset (desplazamiento DC)</strong><span>0V = solo AC · 2V = señal AC+DC mezclada</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card accent-teal" style="flex:1">
+          <div class="card-label teal">BOTONES DEL GENERADOR OWON — clic para info</div>
+          <div class="hw-panel" style="background:#040D0D;margin-top:.5rem">
+            <div class="hw-row">
+              <button class="hw-btn-sim" style="background:#1a3a00;color:#7DFF7D" onclick="genInfo('sine')">Sine</button>
+              <button class="hw-btn-sim" onclick="genInfo('square')">Square</button>
+              <button class="hw-btn-sim" onclick="genInfo('ramp')">Ramp</button>
+              <button class="hw-btn-sim" onclick="genInfo('pulse')">Pulse</button>
+            </div>
+            <div class="hw-row">
+              <button class="hw-btn-sim" onclick="genInfo('freq')" style="background:#1a2a00;color:#CCFF44">Freq</button>
+              <button class="hw-btn-sim" onclick="genInfo('amp')">Amp</button>
+              <button class="hw-btn-sim" onclick="genInfo('offset')" style="background:#1a1a00;color:#FFEE44">Offset</button>
+              <button class="hw-btn-sim" onclick="genInfo('output')" style="background:#1a0000;color:#FF7777">Output</button>
+            </div>
+            <div class="hw-row" style="align-items:center">
+              <div style="display:flex;flex-direction:column;gap:.2rem">
+                <div class="hw-row">
+                  <button class="hw-btn-sim" onclick="genInfo('nums')">1</button>
+                  <button class="hw-btn-sim" onclick="genInfo('nums')">2</button>
+                  <button class="hw-btn-sim" onclick="genInfo('nums')">3</button>
+                  <button class="hw-btn-sim" onclick="genInfo('enter')">Enter</button>
+                </div>
+                <div class="hw-row">
+                  <button class="hw-btn-sim" onclick="genInfo('nums')">4</button>
+                  <button class="hw-btn-sim" onclick="genInfo('nums')">5</button>
+                  <button class="hw-btn-sim" onclick="genInfo('nums')">6</button>
+                  <button class="hw-btn-sim" onclick="genInfo('nums')">0</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-left:.5rem">
+                <div class="knob-sim" onclick="genInfo('knob')">KNOB</div>
+                <span style="font-size:.6rem;color:var(--gray)">ajuste</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-left:.5rem">
+                <div class="bnc-conn ch1" onclick="genInfo('out1')">OUT1</div>
+                <span style="font-size:.6rem;color:var(--gray)">SALIDA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info-box" id="gen-info-box">
+          <h4>👆 Toca cualquier botón del generador</h4>
+          <p>Haz clic en los botones de arriba para ver qué hace cada control.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 6: CONEXIÓN ═══════════════ -->
+<div class="slide" id="s5">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">PASO A PASO</div>
+      <div class="slide-title">Cómo <span>conectar</span> los equipos</div>
+      <div class="subtitle">Antes de medir cualquier señal, haz esto primero</div>
+    </div>
+    <div class="split wide" style="flex:1">
+      <div class="steps" style="gap:.8rem">
+        <div class="step" style="border-color:var(--teal);background:#061820">
+          <div class="step-num" style="width:34px;height:34px;font-size:1rem">1</div>
+          <div class="step-body">
+            <strong style="font-size:1rem">Enciende los equipos</strong>
+            <span>Enciende el generador OWON y el osciloscopio Tektronix TDS 1012. Espera a que inicien completamente.</span>
+          </div>
+        </div>
+        <div class="step yellow" style="background:#1A0E00">
+          <div class="step-num" style="width:34px;height:34px;font-size:1rem">2</div>
+          <div class="step-body">
+            <strong style="font-size:1rem">Toma el cable BNC</strong>
+            <span>Es el cable con conectores metálicos circulares en ambos extremos. Se conecta girando y empujando.</span>
+          </div>
+        </div>
+        <div class="step orange" style="background:#1A0800">
+          <div class="step-num" style="width:34px;height:34px;font-size:1rem">3</div>
+          <div class="step-body">
+            <strong style="font-size:1rem">Conecta generador → osciloscopio</strong>
+            <span>Un extremo del cable BNC al <strong>OUT 1</strong> del generador OWON. El otro extremo al <strong>CH 1</strong> (conector amarillo) del osciloscopio.</span>
+          </div>
+        </div>
+        <div class="step mint" style="background:#031410">
+          <div class="step-num" style="width:34px;height:34px;font-size:1rem">4</div>
+          <div class="step-body">
+            <strong style="font-size:1rem">Configura el generador</strong>
+            <span>Presiona <strong>Sine</strong> → <strong>Freq</strong> → escribe 1 → Enter → selecciona kHz → <strong>Amp</strong> → 2 → Enter → selecciona Vpp → activa <strong>Output</strong>.</span>
+          </div>
+        </div>
+        <div class="step" style="border-color:var(--purple);background:#100818">
+          <div class="step-num" style="width:34px;height:34px;font-size:1rem;background:var(--purple)">5</div>
+          <div class="step-body">
+            <strong style="font-size:1rem">Presiona AUTOSET en el osciloscopio</strong>
+            <span>Botón azul grande. El osciloscopio ajustará automáticamente la escala y deberías ver la onda senoidal en pantalla.</span>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="callout danger"><strong>⚠ Si no ves señal en pantalla:</strong><br>
+        1. Verifica que el cable BNC esté bien conectado en ambos extremos<br>
+        2. Verifica que <strong>Output</strong> esté encendido en el generador<br>
+        3. Vuelve a presionar <strong>AUTOSET</strong>
+        </div>
+        <div class="card accent-teal" style="flex:1">
+          <div class="card-label teal">DIAGRAMA DE CONEXIÓN</div>
+          <div style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;margin-top:.5rem;flex:1">
+            <div style="background:#1a3a00;border:2px solid var(--teal);border-radius:8px;padding:.7rem 1.2rem;text-align:center">
+              <div style="font-size:.7rem;color:var(--gray)">GENERADOR OWON</div>
+              <div style="font-size:.9rem;font-weight:700;color:var(--teal)">OUT 1</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <div style="width:3px;height:20px;background:var(--yellow)"></div>
+              <span style="font-size:.7rem;color:var(--yellow);font-weight:700">CABLE BNC</span>
+              <div style="width:3px;height:20px;background:var(--yellow)"></div>
+            </div>
+            <div style="background:#1a2a00;border:2px solid var(--yellow);border-radius:8px;padding:.7rem 1.2rem;text-align:center">
+              <div style="font-size:.7rem;color:var(--gray)">OSCILOSCOPIO TDS 1012</div>
+              <div style="font-size:.9rem;font-weight:700;color:var(--yellow)">CH 1 (amarillo)</div>
+            </div>
+          </div>
+        </div>
+        <div class="callout"><strong>Nota:</strong> Las puntas de prueba (punta + lagarto) se usan si el generador no tiene BNC. En este caso usa cable BNC directo.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 7: TIPOS DE SEÑALES ═══════════════ -->
+<div class="slide" id="s6">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">TEORÍA</div>
+      <div class="slide-title">Los tres tipos de <span>señales</span> que medirás</div>
+      <div class="subtitle">Es fundamental entender la diferencia antes de medir</div>
+    </div>
+    <div class="grid-3" style="flex:1">
+      <div class="signal-card dc">
+        <div class="card-label teal">SEÑAL DC — CORRIENTE CONTINUA</div>
+        <canvas class="signal-canvas" id="canvDC"></canvas>
+        <p style="font-size:.85rem;color:var(--offwhite);line-height:1.6">El voltaje <strong style="color:var(--teal)">no cambia</strong> con el tiempo. Es una línea horizontal plana en el osciloscopio. Ejemplo: una batería de 3V.</p>
+        <div class="measure-display" style="margin-top:.5rem">
+          <div class="measure-row"><span class="measure-label">Mean (media)</span><span style="color:var(--teal)">3.000 V</span></div>
+          <div class="measure-row"><span class="measure-label">Frecuencia</span><span style="color:var(--teal)">0 Hz</span></div>
+        </div>
+        <div style="margin-top:.5rem"><span class="pill teal">Línea plana</span> <span class="pill teal">Voltaje constante</span></div>
+      </div>
+      <div class="signal-card ac">
+        <div class="card-label orange">SEÑAL AC — CORRIENTE ALTERNA</div>
+        <canvas class="signal-canvas" id="canvAC"></canvas>
+        <p style="font-size:.85rem;color:var(--offwhite);line-height:1.6">El voltaje <strong style="color:var(--orange)">oscila</strong> periódicamente entre positivo y negativo. En el osciloscopio ves una onda senoidal centrada en cero.</p>
+        <div class="measure-display" style="margin-top:.5rem">
+          <div class="measure-row"><span class="measure-label">Pk-Pk</span><span style="color:var(--orange)">2.000 V</span></div>
+          <div class="measure-row"><span class="measure-label">Freq</span><span style="color:var(--orange)">1.000 kHz</span></div>
+        </div>
+        <div style="margin-top:.5rem"><span class="pill orange">Onda senoidal</span> <span class="pill orange">Oscila en cero</span></div>
+      </div>
+      <div class="signal-card acdc">
+        <div class="card-label yellow">SEÑAL AC + DC — MEZCLADA</div>
+        <canvas class="signal-canvas" id="canvACDC"></canvas>
+        <p style="font-size:.85rem;color:var(--offwhite);line-height:1.6">Una onda AC con un <strong style="color:var(--yellow)">desplazamiento DC</strong> (offset). La onda senoidal sube arriba del cero. Las dos componentes se pueden separar con el acoplamiento.</p>
+        <div class="measure-display" style="margin-top:.5rem">
+          <div class="measure-row"><span class="measure-label">Mean (DC)</span><span style="color:var(--yellow)">2.000 V</span></div>
+          <div class="measure-row"><span class="measure-label">Pk-Pk (AC)</span><span style="color:var(--yellow)">2.000 V</span></div>
+        </div>
+        <div style="margin-top:.5rem"><span class="pill yellow">Onda desplazada</span> <span class="pill yellow">Dos componentes</span></div>
+      </div>
+    </div>
+    <div class="callout"><strong>Clave:</strong> En la práctica usarás el <strong>acoplamiento</strong> del osciloscopio (CH 1 MENU) para separar las componentes AC y DC de la señal mezclada.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 8: ACOPLAMIENTO ═══════════════ -->
+<div class="slide" id="s7">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">CONCEPTO CLAVE</div>
+      <div class="slide-title">El <span>acoplamiento</span> del osciloscopio</div>
+      <div class="subtitle">CH 1 MENU → Acoplamiento — El truco para separar AC de DC</div>
+    </div>
+    <div class="split" style="flex:1">
+      <div class="col">
+        <div class="card" style="flex:1">
+          <div class="card-label teal">SELECCIONA UN MODO PARA VER LA DIFERENCIA</div>
+          <div class="coupling-demo" style="margin-top:.7rem">
+            <button class="coupling-btn" id="btnDC" onclick="setCoupling('DC')">
+              <span style="color:var(--teal);font-size:1rem">DC</span> — Ve TODO: AC + DC juntos<br>
+              <span style="font-size:.78rem;color:var(--gray)">La onda aparece desplazada si hay offset</span>
+            </button>
+            <button class="coupling-btn" id="btnAC" onclick="setCoupling('AC')">
+              <span style="color:var(--orange);font-size:1rem">AC</span> — BLOQUEA el DC, solo pasa la parte alterna<br>
+              <span style="font-size:.78rem;color:var(--gray)">La onda queda centrada en cero aunque haya offset</span>
+            </button>
+            <button class="coupling-btn" id="btnGND" onclick="setCoupling('GND')">
+              <span style="color:var(--gray);font-size:1rem">GND</span> — Desconecta la señal, muestra solo tierra<br>
+              <span style="font-size:.78rem;color:var(--gray)">Sirve para ver dónde está el nivel 0V de referencia</span>
+            </button>
+          </div>
+          <div class="callout" id="couplingCallout" style="margin-top:.8rem">
+            <strong>👆 Selecciona un modo arriba</strong> para ver cómo cambia la señal en el osciloscopio.
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card accent-teal" style="flex:1;display:flex;flex-direction:column">
+          <div class="card-label teal" id="couplingTitle">PANTALLA DEL OSCILOSCOPIO</div>
+          <div class="osc-screen" style="flex:1;min-height:160px;margin-top:.5rem">
+            <canvas id="couplingCanvas" width="400" height="200"></canvas>
+            <div class="osc-label tl" id="couplingModeLbl">Acoplamiento: ---</div>
+            <div class="osc-label br" id="couplingValLbl">---</div>
+          </div>
+          <div class="measure-display" style="margin-top:.5rem" id="couplingMeasure">
+            <div class="measure-row"><span class="measure-label">Modo</span><span id="cm1">---</span></div>
+            <div class="measure-row"><span class="measure-label">Qué mide</span><span id="cm2">---</span></div>
+            <div class="measure-row"><span class="measure-label">Usarlo para</span><span id="cm3">---</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 9: SEÑAL DC ═══════════════ -->
+<div class="slide" id="s8">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">MEDICIÓN 1</div>
+      <div class="slide-title">Medir señal <span>DC</span> — Voltaje Continuo</div>
+      <div class="subtitle">Lo que verás en pantalla: una línea horizontal plana</div>
+    </div>
+    <div class="split" style="flex:1">
+      <div class="col">
+        <div class="card accent-orange">
+          <div class="card-label orange">EN EL GENERADOR OWON</div>
+          <div class="steps" style="margin-top:.5rem">
+            <div class="step orange"><div class="step-num">1</div><div class="step-body"><strong>Sin forma de onda AC</strong><span>El generador solo produce un voltaje fijo (DC puro). Ajusta offset sin forma de onda activa.</span></div></div>
+            <div class="step orange"><div class="step-num">2</div><div class="step-body"><strong>Offset = 3V</strong><span>Presiona Offset → escribe 3 → Enter → selecciona V</span></div></div>
+            <div class="step orange"><div class="step-num">3</div><div class="step-body"><strong>Output ON</strong><span>Presiona el botón Output para activar la salida de señal</span></div></div>
+          </div>
+        </div>
+        <div class="card accent-teal">
+          <div class="card-label teal">EN EL OSCILOSCOPIO</div>
+          <div class="steps" style="margin-top:.5rem">
+            <div class="step"><div class="step-num">1</div><div class="step-body"><strong>CH 1 MENU → Acoplamiento → DC</strong><span>Así el osciloscopio muestra el voltaje completo incluyendo la parte continua</span></div></div>
+            <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Presiona AUTOSET</strong><span>La línea plana aparecerá desplazada 3V arriba del centro</span></div></div>
+            <div class="step"><div class="step-num">3</div><div class="step-body"><strong>MEASURE → Mean</strong><span>El valor de la "Media" es el voltaje DC. Deberías leer ≈ 3.00V</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="flex:1;display:flex;flex-direction:column">
+          <div class="card-label mint">PANTALLA DEL OSCILOSCOPIO — Señal DC</div>
+          <div class="osc-screen" style="flex:1;min-height:150px;margin-top:.5rem">
+            <canvas id="dcCanvas" width="400" height="200"></canvas>
+            <div class="osc-label tl">CH1  1V/div  DC</div>
+            <div class="osc-label tr">M 1ms</div>
+            <div class="osc-label bl">▶ Línea plana = DC puro</div>
+          </div>
+          <div class="measure-display" style="margin-top:.5rem">
+            <div class="measure-row"><span class="measure-label">Mean (media)</span><span style="color:var(--mint)">3.000 V</span></div>
+            <div class="measure-row"><span class="measure-label">Pk-Pk</span><span>0.000 V</span></div>
+            <div class="measure-row"><span class="measure-label">Frecuencia</span><span>0 Hz</span></div>
+          </div>
+        </div>
+        <div class="callout warning"><strong>Para el informe:</strong> Anota el valor de Mean. Dibuja en papel milimetrado una línea horizontal a la altura del voltaje medido. La escala del eje Y son los V/div del osciloscopio.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 10: SEÑAL AC ═══════════════ -->
+<div class="slide" id="s9">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">MEDICIÓN 2</div>
+      <div class="slide-title">Medir señal <span>AC</span> — Voltaje Alterno</div>
+      <div class="subtitle">Lo que verás: una onda senoidal centrada en cero</div>
+    </div>
+    <div class="split" style="flex:1">
+      <div class="col">
+        <div class="card accent-orange">
+          <div class="card-label orange">EN EL GENERADOR OWON</div>
+          <div class="steps" style="margin-top:.5rem">
+            <div class="step orange"><div class="step-num">1</div><div class="step-body"><strong>Presiona Sine</strong><span>Selecciona la forma de onda senoidal (la que se parece a una S acostada)</span></div></div>
+            <div class="step orange"><div class="step-num">2</div><div class="step-body"><strong>Freq = 1 kHz</strong><span>Presiona Freq → 1 → Enter → kHz</span></div></div>
+            <div class="step orange"><div class="step-num">3</div><div class="step-body"><strong>Amp = 2 Vpp</strong><span>Presiona Amp → 2 → Enter → Vpp</span></div></div>
+            <div class="step orange"><div class="step-num">4</div><div class="step-body"><strong>Offset = 0V</strong><span>Sin offset: la señal oscila simétricamente alrededor de cero</span></div></div>
+            <div class="step orange"><div class="step-num">5</div><div class="step-body"><strong>Output ON</strong><span>Activa la salida de señal</span></div></div>
+          </div>
+        </div>
+        <div class="card accent-teal">
+          <div class="card-label teal">EN EL OSCILOSCOPIO</div>
+          <div class="steps" style="margin-top:.5rem">
+            <div class="step"><div class="step-num">1</div><div class="step-body"><strong>CH 1 MENU → Acoplamiento → AC</strong><span>Bloquea el DC para ver solo la parte alterna</span></div></div>
+            <div class="step"><div class="step-num">2</div><div class="step-body"><strong>AUTOSET</strong><span>Aparecerá la onda senoidal centrada en el eje horizontal</span></div></div>
+            <div class="step"><div class="step-num">3</div><div class="step-body"><strong>MEASURE → activar Pk-Pk, Freq, RMS ciclo</strong><span>Puedes mostrar hasta 5 medidas simultáneas en la pantalla</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="flex:1;display:flex;flex-direction:column">
+          <div class="card-label orange">PANTALLA — Señal AC Senoidal 1kHz 2Vpp</div>
+          <div class="osc-screen" style="flex:1;min-height:150px;margin-top:.5rem">
+            <canvas id="acCanvas" width="400" height="200"></canvas>
+            <div class="osc-label tl">CH1  500mV/div  AC</div>
+            <div class="osc-label tr">M 500µs</div>
+          </div>
+          <div class="measure-display" style="margin-top:.5rem">
+            <div class="measure-row"><span class="measure-label">Pk-Pk (Vpp)</span><span style="color:var(--orange)">2.000 V</span></div>
+            <div class="measure-row"><span class="measure-label">Vrms ciclo</span><span style="color:var(--orange)">707.1 mV</span></div>
+            <div class="measure-row"><span class="measure-label">Frecuencia</span><span style="color:var(--orange)">1.000 kHz</span></div>
+            <div class="measure-row"><span class="measure-label">Período (T)</span><span style="color:var(--orange)">1.000 ms</span></div>
+          </div>
+        </div>
+        <div class="callout warning"><strong>Para el informe:</strong> Anota Vpp, Vrms y Frecuencia. Dibuja la onda senoidal en papel milimetrado marcando: Vp (positivo), -Vp (negativo), período T.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 11: SEÑAL AC+DC ═══════════════ -->
+<div class="slide" id="s10">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">MEDICIÓN 3 y 4</div>
+      <div class="slide-title">Medir señal <span>AC + DC</span> mezclada</div>
+      <div class="subtitle">Generador: Sine 1kHz · 2Vpp · Offset = 2V · Output ON</div>
+    </div>
+    <div class="grid-2" style="flex:1">
+      <div class="col">
+        <div class="card" style="border-color:var(--teal);flex:1">
+          <div class="card-label teal">MEDIR COMPONENTE DC — Acoplamiento DC</div>
+          <div class="steps" style="margin-top:.5rem">
+            <div class="step"><div class="step-num">1</div><div class="step-body"><strong>CH 1 MENU → Acoplamiento → DC</strong><span>El osciloscopio ve todo: la onda AC + el offset de 2V</span></div></div>
+            <div class="step"><div class="step-num">2</div><div class="step-body"><strong>AUTOSET</strong><span>Verás la onda senoidal desplazada 2V hacia arriba del centro</span></div></div>
+            <div class="step"><div class="step-num">3</div><div class="step-body"><strong>MEASURE → Mean</strong><span>La media = componente DC. Deberías leer ≈ 2.00V</span></div></div>
+          </div>
+          <div class="osc-screen" style="min-height:100px;margin-top:.5rem">
+            <canvas id="acdcDCCanvas" width="300" height="100"></canvas>
+            <div class="osc-label tl" style="font-size:.65rem">Acoplamiento DC</div>
+            <div class="osc-label br" style="font-size:.65rem">Mean=2.00V</div>
+          </div>
+          <div class="measure-display" style="margin-top:.4rem">
+            <div class="measure-row"><span class="measure-label">Mean (DC)</span><span style="color:var(--teal)">2.000 V ← componente DC</span></div>
+            <div class="measure-row"><span class="measure-label">Pk-Pk</span><span>2.000 V</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="border-color:var(--orange);flex:1">
+          <div class="card-label orange">MEDIR COMPONENTE AC — Acoplamiento AC</div>
+          <div class="steps" style="margin-top:.5rem">
+            <div class="step orange"><div class="step-num">1</div><div class="step-body"><strong>CH 1 MENU → Acoplamiento → AC</strong><span>El osciloscopio BLOQUEA el DC. Solo pasa la parte alterna.</span></div></div>
+            <div class="step orange"><div class="step-num">2</div><div class="step-body"><strong>AUTOSET</strong><span>La onda vuelve a centrarse en cero (el offset desaparece de la pantalla)</span></div></div>
+            <div class="step orange"><div class="step-num">3</div><div class="step-body"><strong>MEASURE → Pk-Pk</strong><span>El pico a pico = componente AC. Deberías leer ≈ 2.00V</span></div></div>
+          </div>
+          <div class="osc-screen" style="min-height:100px;margin-top:.5rem">
+            <canvas id="acdcACCanvas" width="300" height="100"></canvas>
+            <div class="osc-label tl" style="font-size:.65rem">Acoplamiento AC</div>
+            <div class="osc-label br" style="font-size:.65rem">Pk-Pk=2.00V</div>
+          </div>
+          <div class="measure-display" style="margin-top:.4rem">
+            <div class="measure-row"><span class="measure-label">Pk-Pk (AC)</span><span style="color:var(--orange)">2.000 V ← componente AC</span></div>
+            <div class="measure-row"><span class="measure-label">Mean</span><span>≈ 0.000 V (DC bloqueado)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout warning"><strong>El truco es cambiar el acoplamiento:</strong> DC para ver el voltaje continuo (Mean) · AC para ver el voltaje alterno (Pk-Pk). Son las mediciones 3 y 4 de la práctica.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 12: FRECUENCIA ═══════════════ -->
+<div class="slide" id="s11">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">MEDICIÓN 5</div>
+      <div class="slide-title">Medir la <span>frecuencia</span></div>
+      <div class="subtitle">Dos métodos: automático (recomendado) y manual</div>
+    </div>
+    <div class="split" style="flex:1">
+      <div class="col" style="gap:.8rem">
+        <div class="card accent-teal">
+          <div class="card-label teal">MÉTODO 1 — MEASURE AUTOMÁTICO (recomendado)</div>
+          <div class="steps" style="margin-top:.5rem">
+            <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Presiona MEASURE</strong><span>Aparece el menú de medidas automáticas en pantalla</span></div></div>
+            <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Selecciona Freq</strong><span>El osciloscopio calcula y muestra la frecuencia automáticamente</span></div></div>
+            <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Lee el valor en pantalla</strong><span>Para 1kHz deberías ver: 1.000 kHz</span></div></div>
+          </div>
+        </div>
+        <div class="card" style="border-color:var(--blue)">
+          <div class="card-label" style="color:var(--blue)">MÉTODO 2 — MANUAL (para entender el concepto)</div>
+          <div style="margin-top:.5rem">
+            <p style="font-size:.85rem;color:var(--offwhite);line-height:1.6;margin-bottom:.5rem">
+              1. Cuenta cuántas <strong>divisiones horizontales</strong> ocupa un ciclo completo de la onda<br>
+              2. Multiplica por el valor de <strong>SEC/DIV</strong> que muestra la pantalla<br>
+              3. Ese resultado es el <strong>Período T</strong><br>
+              4. La frecuencia es <strong>f = 1 / T</strong>
+            </p>
+            <div class="callout" style="font-family:Consolas,monospace;font-size:.82rem">
+              Ejemplo:<br>
+              2 divisiones × 500 µs/div = 1000 µs = 1 ms<br>
+              f = 1 / 0.001 s = <strong style="color:var(--mint)">1000 Hz = 1 kHz</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="flex:1;display:flex;flex-direction:column;border-color:var(--yellow)">
+          <div class="card-label yellow">SI LA ONDA SE MUEVE EN PANTALLA...</div>
+          <p style="font-size:.85rem;color:var(--offwhite);line-height:1.6;margin:.5rem 0">La señal que "corre" o "tiembla" en pantalla significa que el <strong>trigger</strong> no está bien ajustado. Es fácil de corregir:</p>
+          <div class="steps">
+            <div class="step yellow"><div class="step-num" style="font-size:.7rem">A</div><div class="step-body"><strong>Gira la perilla TRIGGER LEVEL</strong><span>Hasta que la onda quede estable y quieta en pantalla</span></div></div>
+            <div class="step yellow"><div class="step-num" style="font-size:.7rem">B</div><div class="step-body"><strong>O presiona SET TO 50%</strong><span>Ajuste automático del nivel de trigger al 50% de la amplitud</span></div></div>
+          </div>
+          <div class="osc-screen" style="flex:1;min-height:100px;margin-top:.7rem">
+            <canvas id="freqCanvas" width="400" height="140"></canvas>
+            <div class="osc-label tl">CH1  500mV/div  AC</div>
+            <div class="osc-label bl">Freq: 1.000 kHz</div>
+            <div class="osc-label br">T: 1.000 ms</div>
+          </div>
+        </div>
+        <div class="measure-display">
+          <div class="measure-row"><span class="measure-label">Freq</span><span style="color:var(--mint)">1.000 kHz</span></div>
+          <div class="measure-row"><span class="measure-label">Período T</span><span>1.000 ms</span></div>
+          <div class="measure-row"><span class="measure-label">Pk-Pk</span><span>2.000 V</span></div>
+          <div class="measure-row"><span class="measure-label">Vrms</span><span>707.1 mV</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 13: PARÁMETROS DE LA SEÑAL ═══════════════ -->
+<div class="slide" id="s12">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">TEORÍA</div>
+      <div class="slide-title">Parámetros de una señal <span>senoidal</span></div>
+      <div class="subtitle">Los valores que deberás identificar y anotar en el informe</div>
+    </div>
+    <div class="split wide" style="flex:1">
+      <div class="col" style="flex:1.2">
+        <div class="osc-screen" style="flex:1;min-height:160px">
+          <canvas id="paramCanvas" width="500" height="220"></canvas>
+          <div class="osc-label tl">Parámetros de la onda senoidal</div>
+        </div>
+      </div>
+      <div class="col" style="gap:.5rem">
+        <div class="card" style="padding:.7rem"><div class="card-label teal">Vp — Voltaje pico</div><p style="font-size:.82rem">Valor máximo de la señal desde el cero. Si Vpp=2V, entonces Vp=1V</p></div>
+        <div class="card" style="padding:.7rem"><div class="card-label orange">Vpp — Voltaje pico a pico</div><p style="font-size:.82rem">Diferencia entre el máximo y mínimo. Lo que mide MEASURE → Pk-Pk</p></div>
+        <div class="card" style="padding:.7rem"><div class="card-label yellow">Vrms — Voltaje eficaz (RMS)</div><p style="font-size:.82rem">El valor "equivalente DC". Para senoidal: Vrms = Vp / √2 = Vp × 0.707</p></div>
+        <div class="card" style="padding:.7rem"><div class="card-label mint">T — Período</div><p style="font-size:.82rem">Tiempo que tarda un ciclo completo. Relación: f = 1/T · T = 1/f</p></div>
+        <div class="card" style="padding:.7rem"><div class="card-label" style="color:var(--purple)">f — Frecuencia</div><p style="font-size:.82rem">Número de ciclos por segundo. Se mide en Hz (1kHz = 1000 ciclos/s)</p></div>
+      </div>
+    </div>
+    <div class="callout"><strong>Fórmulas clave:</strong> &nbsp; Vrms = Vp × 0.707 &nbsp;·&nbsp; Vp = Vpp / 2 &nbsp;·&nbsp; f = 1/T &nbsp;·&nbsp; T = 1/f</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 14: QUÉ ANOTAR ═══════════════ -->
+<div class="slide" id="s13">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">INFORME</div>
+      <div class="slide-title">Qué <span>anotar</span> para el informe</div>
+      <div class="subtitle">Tabla completa de mediciones que debes registrar</div>
+    </div>
+    <div class="scrollable" style="flex:1">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Señal</th><th>Acoplamiento</th><th>Medidas a anotar</th><th>En papel milimetrado</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><span class="pill teal">Solo DC</span></td>
+            <td><span class="pill teal">DC</span></td>
+            <td>Mean (voltaje promedio) ≈ 3V</td>
+            <td>Línea horizontal desplazada hacia arriba</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><span class="pill orange">Solo AC</span></td>
+            <td><span class="pill orange">AC</span></td>
+            <td>Vpp, Vrms, Frecuencia, Período T</td>
+            <td>Onda senoidal centrada en cero, marcando Vp, -Vp y T</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><span class="pill yellow">AC+DC → VDC</span></td>
+            <td><span class="pill teal">DC</span></td>
+            <td>Mean ≈ 2V (componente continua)</td>
+            <td>Onda senoidal desplazada 2V hacia arriba</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><span class="pill yellow">AC+DC → VAC</span></td>
+            <td><span class="pill orange">AC</span></td>
+            <td>Pk-Pk ≈ 2V (componente alterna)</td>
+            <td>Onda senoidal centrada en cero (igual que señal 2)</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><span class="pill mint">Frecuencia</span></td>
+            <td><span class="pill orange">AC</span></td>
+            <td>Freq (Hz o kHz) usando MEASURE</td>
+            <td>Misma onda que señal 2, anotando el período T</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout warning" style="margin-top:.8rem"><strong>Informe también requiere:</strong> Simular TODAS las señales en Tinkercad (<a href="https://www.tinkercad.com/circuits" style="color:var(--teal)">tinkercad.com/circuits</a>) o el software de tu preferencia · Conclusiones y Recomendaciones</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 15: CHECKLIST ═══════════════ -->
+<div class="slide" id="s14">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">DURANTE EL LAB</div>
+      <div class="slide-title">Lista de verificación — <span>práctica en vivo</span></div>
+      <div class="subtitle">Marca cada actividad al completarla</div>
+    </div>
+    <div class="split" style="flex:1">
+      <div class="checklist">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Encender generador OWON y osciloscopio TDS 1012</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Conectar cable BNC: OUT1 generador → CH 1 osciloscopio</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Configurar generador: Sine · 1kHz · 2Vpp · Output ON</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Presionar AUTOSET — verificar que la señal sea visible</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Medir y anotar señal DC (Mean)</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Medir y anotar señal AC: Vpp, Vrms, Frecuencia</span></div>
+      </div>
+      <div class="checklist">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Configurar offset = 2V en generador (señal AC+DC)</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Acopl. DC → anotar voltaje DC (Mean) de señal mixta</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Acopl. AC → anotar voltaje AC (Pk-Pk) de señal mixta</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Medir frecuencia con MEASURE → Freq</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Dibujar TODAS las señales en papel milimetrado</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box-ui"></div><span>Simular en Tinkercad o software elegido</span></div>
+      </div>
+    </div>
+    <div class="callout"><strong>Dato:</strong> Puedes mostrar hasta 5 medidas simultáneas en MEASURE. Activa Pk-Pk, Freq, RMS ciclo, Mean y Período para verlas todas a la vez.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 16: RESUMEN FINAL ═══════════════ -->
+<div class="slide" id="s15">
+  <div class="slide-inner">
+    <div>
+      <div class="section-tag">RESUMEN</div>
+      <div class="slide-title">Lo más importante de la <span>práctica 1</span></div>
+    </div>
+    <div class="grid-2" style="flex:1">
+      <div class="col">
+        <div class="card accent-teal">
+          <div class="card-label teal">REGLA DE ORO</div>
+          <div style="font-size:1.3rem;font-weight:800;color:var(--mint);margin:.3rem 0">AUTOSET es tu mejor amigo</div>
+          <p>Si no ves la señal → presiona AUTOSET. Siempre funciona como primer paso.</p>
+        </div>
+        <div class="card accent-yellow">
+          <div class="card-label yellow">ACOPLAMIENTO — LO MÁS IMPORTANTE</div>
+          <div class="grid-2" style="margin-top:.4rem;gap:.4rem">
+            <div style="background:#062030;border:1px solid var(--teal);border-radius:6px;padding:.5rem;text-align:center"><div style="font-size:1rem;font-weight:800;color:var(--teal)">DC</div><div style="font-size:.72rem;color:var(--gray)">Ve todo</div></div>
+            <div style="background:#1A0800;border:1px solid var(--orange);border-radius:6px;padding:.5rem;text-align:center"><div style="font-size:1rem;font-weight:800;color:var(--orange)">AC</div><div style="font-size:.72rem;color:var(--gray)">Bloquea DC</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label mint">CONFIGURACIÓN DEL GENERADOR PARA LA PRÁCTICA</div>
+          <div class="measure-display" style="margin-top:.4rem">
+            <div class="measure-row"><span class="measure-label">Forma</span><span>Sine (senoidal)</span></div>
+            <div class="measure-row"><span class="measure-label">Freq</span><span>1 kHz</span></div>
+            <div class="measure-row"><span class="measure-label">Amp</span><span>2 Vpp</span></div>
+            <div class="measure-row"><span class="measure-label">Offset DC</span><span>0V (AC pura) · 2V (AC+DC)</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" style="flex:1;border-color:var(--purple)">
+          <div class="card-label" style="color:var(--purple)">SECUENCIA PARA CADA MEDICIÓN</div>
+          <div class="steps" style="margin-top:.5rem">
+            <div class="step"><div class="step-num" style="font-size:.7rem">①</div><div class="step-body"><strong>Configurar el generador</strong><span>Forma de onda, frecuencia, amplitud, offset, Output ON</span></div></div>
+            <div class="step yellow"><div class="step-num" style="font-size:.7rem">②</div><div class="step-body"><strong>CH 1 MENU → Acoplamiento</strong><span>DC para ver todo · AC para bloquear el DC</span></div></div>
+            <div class="step orange"><div class="step-num" style="font-size:.7rem">③</div><div class="step-body"><strong>AUTOSET</strong><span>Ajusta la escala automáticamente</span></div></div>
+            <div class="step mint"><div class="step-num" style="font-size:.7rem">④</div><div class="step-body"><strong>MEASURE → seleccionar medidas</strong><span>Pk-Pk, Freq, Mean, RMS ciclo</span></div></div>
+            <div class="step"><div class="step-num" style="font-size:.7rem">⑤</div><div class="step-body"><strong>Anotar y dibujar</strong><span>Valores en la tabla + dibujo en papel milimetrado</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slides -->
+
+<!-- NAVIGATION -->
+<div class="nav">
+  <div class="nav-arrows">
+    <button class="nav-btn" id="prevBtn" onclick="goTo(current-1)" disabled>← Anterior</button>
+    <button class="nav-btn" id="nextBtn" onclick="goTo(current+1)">Siguiente →</button>
+  </div>
+  <div class="progress-dots" id="dots"></div>
+  <span class="slide-counter" id="counter">1 / 16</span>
+</div>
+
+<script>
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+const TOTAL = 16;
+let current = 0;
+
+function goTo(n) {
+  if (n < 0 || n >= TOTAL) return;
+  document.getElementById('s'+current).classList.remove('active');
+  current = n;
+  document.getElementById('s'+current).classList.add('active');
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === TOTAL-1;
+  document.getElementById('counter').textContent = (current+1)+' / '+TOTAL;
+  document.querySelectorAll('.dot').forEach((d,i) => {
+    d.classList.toggle('active', i === current);
+    if (i < current) d.classList.add('done'); else d.classList.remove('done');
+  });
+  renderAllCanvases();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current+1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current-1);
+});
+
+// Create dots
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+// ─── CANVAS DRAWING ──────────────────────────────────────────────────────────
+function drawGrid(ctx, w, h, divX=8, divY=6) {
+  ctx.strokeStyle = '#0D2E2E';
+  ctx.lineWidth = 0.5;
+  for (let i = 1; i < divX; i++) {
+    ctx.beginPath(); ctx.moveTo(i*w/divX,0); ctx.lineTo(i*w/divX,h); ctx.stroke();
+  }
+  for (let i = 1; i < divY; i++) {
+    ctx.beginPath(); ctx.moveTo(0,i*h/divY); ctx.lineTo(w,i*h/divY); ctx.stroke();
+  }
+  ctx.strokeStyle = '#0D3E3E';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w/2,0); ctx.lineTo(w/2,h); ctx.stroke();
+}
+
+function drawSine(ctx, w, h, amplitude=0.4, offset=0, freq=2, color='#02C39A', phase=0) {
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+  for (let x = 0; x <= w; x++) {
+    const t = x / w;
+    const y = h/2 - (amplitude * h/2) * Math.sin(2*Math.PI*freq*t + phase) - offset*h/2;
+    x === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+
+function drawDCLine(ctx, w, h, voltageRatio=0.4, color='#02C39A') {
+  const y = h/2 - voltageRatio*h/2;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+}
+
+// Animated oscilloscope
+let animFrame = null, animPhase = 0;
+function animateOsc(canvasId, type='ac', offset=0) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  function frame() {
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='#040D0D'; ctx.fillRect(0,0,w,h);
+    drawGrid(ctx,w,h);
+    if (type === 'dc') {
+      drawDCLine(ctx,w,h,0.45,'#02C39A');
+    } else if (type === 'ac') {
+      drawSine(ctx,w,h,0.7,0,2,'#02C39A',animPhase);
+    } else if (type === 'acdc') {
+      drawSine(ctx,w,h,0.4,0.35,2,'#F0C040',animPhase);
+    } else if (type === 'acdc_dc') {
+      drawSine(ctx,w,h,0.35,0.32,2,'#0D9E8C',animPhase);
+      ctx.strokeStyle='rgba(13,158,140,.3)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(0,h/2-0.32*h/2); ctx.lineTo(w,h/2-0.32*h/2); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (type === 'acdc_ac') {
+      drawSine(ctx,w,h,0.35,0,2,'#E8773A',animPhase);
+    } else if (type === 'gnd') {
+      ctx.strokeStyle='#6A9AB0'; ctx.lineWidth=1.5;
+      ctx.setLineDash([5,5]);
+      ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    animPhase += 0.04;
+    animFrame = requestAnimationFrame(frame);
+  }
+  if (animFrame) cancelAnimationFrame(animFrame);
+  frame();
+}
+
+function drawStaticSine(canvasId, type='ac', offset=0) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle='#040D0D'; ctx.fillRect(0,0,w,h);
+  drawGrid(ctx,w,h);
+  if (type === 'dc') { drawDCLine(ctx,w,h,0.45,'#02C39A'); }
+  else if (type === 'ac') { drawSine(ctx,w,h,0.7,0,2,'#E8773A'); }
+  else if (type === 'acdc') { drawSine(ctx,w,h,0.4,0.35,2,'#F0C040'); }
+}
+
+// Annotated param canvas
+function drawParamCanvas() {
+  const c = document.getElementById('paramCanvas'); if(!c) return;
+  const ctx = c.getContext('2d');
+  const w=c.width, h=c.height;
+  ctx.fillStyle='#040D0D'; ctx.fillRect(0,0,w,h);
+  drawGrid(ctx,w,h,10,8);
+  // draw sine
+  const amp=80, cy=h/2, freq=1.5;
+  ctx.strokeStyle='#02C39A'; ctx.lineWidth=2.5; ctx.beginPath();
+  for(let x=0;x<=w;x++){
+    const t=x/w;
+    const y=cy-amp*Math.sin(2*Math.PI*freq*t);
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  // annotations
+  ctx.fillStyle='#F0C040'; ctx.font='bold 12px Consolas';
+  // Vp arrow
+  ctx.strokeStyle='#F0C040'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(60,cy-amp); ctx.lineTo(60,cy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillText('Vp = 1V',65,cy-amp+15);
+  // Vpp arrow
+  ctx.strokeStyle='#E8773A'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  const px2=230;
+  ctx.beginPath(); ctx.moveTo(px2,cy-amp); ctx.lineTo(px2,cy+amp); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#E8773A';
+  ctx.fillText('Vpp = 2V',px2+4,cy-amp/2);
+  // Period T
+  ctx.strokeStyle='#7B5EA7'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  const px3=320;
+  ctx.beginPath(); ctx.moveTo(20,cy+amp+20); ctx.lineTo(20+w/freq,cy+amp+20); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#7B5EA7';
+  ctx.fillText('T = 1ms',w/2-20,cy+amp+35);
+  // vrms line
+  const vrmsY=cy-amp*0.707;
+  ctx.strokeStyle='rgba(2,195,154,.5)'; ctx.lineWidth=1; ctx.setLineDash([2,4]);
+  ctx.beginPath(); ctx.moveTo(0,vrmsY); ctx.lineTo(w,vrmsY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#02C39A'; ctx.font='11px Consolas';
+  ctx.fillText('Vrms = 0.707V',w-130,vrmsY-5);
+  // zero line label
+  ctx.fillStyle='#6A9AB0'; ctx.font='10px Consolas';
+  ctx.fillText('0V',4,cy-3);
+}
+
+// Coupling canvas
+let couplingMode = null;
+function setCoupling(mode) {
+  couplingMode = mode;
+  ['DC','AC','GND'].forEach(m => {
+    const b = document.getElementById('btn'+m);
+    b.className = 'coupling-btn' + (m===mode?' active-'+m.toLowerCase():'');
+  });
+  const c=document.getElementById('couplingCanvas'); if(!c) return;
+  const ctx=c.getContext('2d');
+  const w=c.width, h=c.height;
+  ctx.fillStyle='#040D0D'; ctx.fillRect(0,0,w,h);
+  drawGrid(ctx,w,h);
+  const lbl = document.getElementById('couplingModeLbl');
+  const val = document.getElementById('couplingValLbl');
+  const cm1=document.getElementById('cm1'),cm2=document.getElementById('cm2'),cm3=document.getElementById('cm3');
+  const callout=document.getElementById('couplingCallout');
+  if (mode==='DC') {
+    drawSine(ctx,w,h,0.35,0.32,2,'#0D9E8C');
+    ctx.strokeStyle='rgba(13,158,140,.3)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(0,h/2-0.32*h/2); ctx.lineTo(w,h/2-0.32*h/2); ctx.stroke(); ctx.setLineDash([]);
+    lbl.textContent='Acoplamiento: DC'; val.textContent='Mean=2.00V  Pk-Pk=2.00V';
+    cm1.textContent='DC (directo)'; cm2.textContent='Voltaje total AC + offset DC'; cm3.textContent='Medir componente continua (Mean)';
+    callout.innerHTML='<strong style="color:var(--teal)">Acoplamiento DC:</strong> La señal entra directo al osciloscopio. Ves la onda AC desplazada hacia arriba por el offset de 2V. La <strong>Media (Mean)</strong> te da el voltaje DC.';
+  } else if (mode==='AC') {
+    drawSine(ctx,w,h,0.35,0,2,'#E8773A');
+    lbl.textContent='Acoplamiento: AC'; val.textContent='Pk-Pk=2.00V  Mean≈0V';
+    cm1.textContent='AC (capacitor en serie)'; cm2.textContent='Solo la parte alterna, DC bloqueado'; cm3.textContent='Medir componente alterna (Pk-Pk)';
+    callout.innerHTML='<strong style="color:var(--orange)">Acoplamiento AC:</strong> Un capacitor interno bloquea el voltaje DC. La onda queda centrada en cero aunque haya offset. El <strong>Pk-Pk</strong> te da el voltaje alterno.';
+  } else {
+    ctx.strokeStyle='#6A9AB0'; ctx.lineWidth=1.5; ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke(); ctx.setLineDash([]);
+    lbl.textContent='Acoplamiento: GND'; val.textContent='0V (tierra)';
+    cm1.textContent='GND (tierra)'; cm2.textContent='Desconecta la señal completamente'; cm3.textContent='Ver dónde está el nivel 0V de referencia';
+    callout.innerHTML='<strong style="color:var(--gray)">Acoplamiento GND:</strong> Desconecta la señal y muestra la línea de referencia de tierra (0V). Útil para calibrar y verificar la posición del cero antes de medir.';
+  }
+}
+
+// Checklist
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  el.querySelector('.check-box-ui').textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+// Osc button info
+const oscData = {
+  autoset:{t:'AUTOSET — El más importante',b:'Ajusta automáticamente la escala vertical (V/div) y horizontal (sec/div) para que la señal sea visible y centrada. Úsalo siempre que conectes una nueva señal o no veas nada en pantalla. Es el primer paso en cualquier medición.',tip:'Úsalo SIEMPRE como primer paso'},
+  measure:{t:'MEASURE — Medidas automáticas',b:'Abre el menú de medidas. Puedes activar hasta 5 medidas simultáneas: Pk-Pk (pico a pico), Freq (frecuencia), RMS ciclo (Vrms), Mean (promedio DC), Período, tiempo de subida/bajada. Los valores aparecen en la parte inferior de la pantalla.',tip:'Para la práctica: activa Pk-Pk + Freq + Mean + RMS'},
+  acquire:{t:'ACQUIRE — Modo de adquisición',b:'Cambia cómo el osciloscopio digitaliza la señal. Modos: Muestreo (normal, usa siempre este), Detección de picos (para señales de muy corta duración), Promediado (reduce ruido). Para la práctica 1 deja en Muestreo (default).',tip:'Deja en modo Muestreo (default)'},
+  utility:{t:'UTILITY — Configuración general',b:'Idioma, calibración, gestión de archivos, configuración de pantalla, hora. No lo necesitas en la práctica 1.',tip:'No lo usas en la práctica 1'},
+  cursor:{t:'CURSOR — Medición manual con cursores',b:'Activa cursores movibles en pantalla (líneas horizontales y verticales). Puedes moverlos con la perilla de posición para medir voltajes y tiempos manualmente. Alternativa a MEASURE. Útil para medir puntos específicos de la onda.',tip:'Opcional — MEASURE es más fácil para la práctica 1'},
+  display:{t:'DISPLAY — Configuración de pantalla',b:'Ajusta el contraste, tipo de persistencia (normal, infinita, variable), formato XY. No necesitas tocarlo en la práctica 1.',tip:'No lo usas en la práctica 1'},
+  ch1menu:{t:'CH 1 MENU — El más importante después de AUTOSET',b:'Configura el canal 1. Aquí cambias el ACOPLAMIENTO (AC/DC/GND) — que es la operación más importante de toda la práctica. También puedes: invertir la señal, cambiar la impedancia de entrada. Úsalo para cada medición cambiando el acoplamiento.',tip:'CH 1 MENU → Acoplamiento → DC o AC'},
+  ch2menu:{t:'CH 2 MENU — Canal 2',b:'Igual que CH 1 MENU pero para el segundo canal. En esta práctica solo usarás CH 1, así que no lo toques.',tip:'No lo usas en la práctica 1'},
+  mathmenu:{t:'MATH MENU — Operaciones matemáticas',b:'Permite hacer operaciones entre canales: CH1+CH2 (suma), CH1-CH2 o CH2-CH1 (resta), FFT (análisis de frecuencia). No se usa en la práctica 1.',tip:'No lo usas en la práctica 1'},
+  voltsdiv:{t:'VOLTS/DIV CH1 — Escala vertical canal 1',b:'Perilla grande del canal 1. Controla cuántos voltios representa cada división vertical (8 divisiones en total). Si la onda se sale de pantalla → gira a la derecha para reducir escala. Si la onda es muy pequeña → gira a la izquierda para ampliar. Para 2Vpp una buena escala es 500mV/div.',tip:'Para 2Vpp: usa 500mV/div'},
+  voltsdiv2:{t:'VOLTS/DIV CH2 — Escala vertical canal 2',b:'Igual que VOLTS/DIV del canal 1 pero para el canal 2. No lo usas en la práctica 1 ya que solo usarás CH 1.',tip:'No lo usas en la práctica 1'},
+  secdiv:{t:'SEC/DIV — Escala horizontal (tiempo)',b:'Perilla que ajusta cuánto tiempo representa cada división horizontal (10 divisiones). Si la onda está muy comprimida → gira a la derecha (más tiempo por div). Si está muy estirada → gira a la izquierda. Para 1kHz una buena escala es 500µs/div (verás 2 ciclos completos).',tip:'Para 1kHz: usa 500µs/div'},
+  runstop:{t:'RUN / STOP — Control de captura',b:'RUN = el osciloscopio captura y actualiza la pantalla continuamente (modo normal). STOP = congela la pantalla en el último estado capturado para analizar con calma. Alterna entre ambos modos presionando el botón.',tip:'Mantén en RUN durante la práctica'},
+  singleseq:{t:'SINGLE SEQ — Captura única',b:'Espera un disparo, captura exactamente una muestra y congela la pantalla. Útil para eventos de un solo pulso o señales transitorias. No lo necesitas en la práctica 1.',tip:'No lo usas en la práctica 1'},
+  triglevel:{t:'TRIGGER LEVEL — Nivel de disparo',b:'Perilla que ajusta a qué voltaje el osciloscopio "dispara" y empieza a dibujar la forma de onda. Si la señal se mueve, tiembla o "corre" en pantalla, gira esta perilla hasta que quede estable. Es la solución para ondas que no se quedan quietas.',tip:'Si la onda se mueve → gira esta perilla'},
+  trigmenu:{t:'TRIG MENU — Configuración del trigger',b:'Configura el tipo de disparo: Flanco (predeterminado, dispara en flancos ascendentes/descendentes), Video (para señales de TV), Ancho de pulso. También configura la fuente (CH1/CH2/EXT) y el modo (Auto/Normal/Single). Para la práctica deja todo en default.',tip:'Deja en configuración predeterminada'},
+  set50:{t:'SET TO 50% — Trigger automático',b:'Ajusta automáticamente el nivel de trigger al 50% de la amplitud de la señal detectada. Atajo rápido para estabilizar la onda sin tener que girar la perilla manualmente. Úsalo si la onda se mueve y no quieres ajustar manual.',tip:'Clic aquí si la onda se mueve en pantalla'},
+  horizm:{t:'HORIZ MENU — Menú horizontal',b:'Configura opciones de la base de tiempo: zoom de ventana, posición del trigger horizontal. No lo necesitas en la práctica 1.',tip:'No lo usas en la práctica 1'},
+  setzero:{t:'SET TO ZERO — Centrar horizontal',b:'Regresa la posición horizontal al centro (tiempo 0). Si la onda apareció muy desplazada hacia un lado, esto la centra horizontalmente.',tip:'Úsalo si la onda aparece muy a un lado'},
+  saverecall:{t:'SAVE / RECALL — Guardar y recuperar',b:'Guarda configuraciones actuales del osciloscopio en memoria interna o USB, y las recupera después. Si tienes un USB puedes guardar capturas de pantalla como imagen. Útil para el informe.',tip:'Si tienes USB puedes guardar imágenes para el informe'},
+  conn_ch1:{t:'CH 1 — Entrada principal (amarillo)',b:'Conector BNC donde conectas el cable del generador de ondas. Es el que usarás en toda la práctica 1. El color amarillo identifica este canal en la pantalla.',tip:'AQUÍ va el cable BNC del generador'},
+  conn_ch2:{t:'CH 2 — Segunda entrada (azul)',b:'Segunda entrada de señal para medir dos señales simultáneamente. No lo usas en la práctica 1. El color azul lo identifica en pantalla.',tip:'No lo usas en la práctica 1'},
+  conn_ext:{t:'EXT TRIG — Disparo externo',b:'Entrada BNC para usar una señal externa como referencia de disparo, en lugar de la señal que se está midiendo. Útil para sincronizar con sistemas externos. No lo usas en la práctica 1.',tip:'No lo usas en la práctica 1'},
+  probecomp:{t:'PROBE COMP — Compensación de punta',b:'Salida de señal cuadrada de 5V a 1kHz para calibrar y verificar las puntas de prueba. Si conectas la punta aquí y ajustas el tornillo de compensación, puedes verificar que la punta no tenga daño. Esto es lo que te pide el trabajo preparatorio.',tip:'Úsalo para el punto del trabajo preparatorio sobre puntas de prueba'}
+};
+
+const genData = {
+  sine:{t:'Sine — Onda senoidal',b:'Genera la forma de onda más importante en electrónica: suave, continua, que sube y baja uniformemente. Matemáticamente es una función seno (de ahí el nombre). Es la que usarás en toda la práctica 1. En el osciloscopio verás la curva característica en S.',tip:'Esta es la onda que usas en TODA la práctica'},
+  square:{t:'Square — Onda cuadrada',b:'Alterna bruscamente entre un valor máximo y mínimo. Muy usada en electrónica digital. No la usas en la práctica 1, pero es común en circuitos de reloj y PWM.',tip:'No la usas en la práctica 1'},
+  ramp:{t:'Ramp — Onda triangular/diente de sierra',b:'Sube linealmente y baja bruscamente (diente de sierra) o sube y baja simétricamente (triangular). No la usas en la práctica 1.',tip:'No la usas en la práctica 1'},
+  pulse:{t:'Pulse — Pulso',b:'Genera pulsos con ancho de pulso configurable. No la usas en la práctica 1.',tip:'No la usas en la práctica 1'},
+  freq:{t:'Freq — Configurar frecuencia',b:'Presiona este botón, luego escribe el valor con el teclado numérico y confirma con Enter. El generador te pedirá que selecciones la unidad (Hz, kHz, MHz). Para la práctica: Freq → 1 → Enter → kHz = 1000 Hz.',tip:'Freq → 1 → Enter → kHz'},
+  amp:{t:'Amp — Configurar amplitud (voltaje)',b:'Configura el voltaje de la señal. Puedes elegir entre Vpp (pico a pico), Vrms o dBm. Para la práctica usa Vpp. Amp → 2 → Enter → Vpp.',tip:'Amp → 2 → Enter → Vpp'},
+  offset:{t:'Offset — Componente DC',b:'Agrega un voltaje continuo a la señal. Con offset=0V la onda AC oscila alrededor de 0V (solo AC). Con offset=2V la onda oscila alrededor de 2V (señal AC+DC mixta). Es el parámetro clave para las mediciones 3 y 4.',tip:'0V = solo AC · 2V = señal AC+DC'},
+  output:{t:'Output — Activar/desactivar la salida',b:'Enciende o apaga la salida de señal del canal seleccionado. Cuando está activo, el conector OUT emite la señal configurada. Si el output está OFF el osciloscopio no verá nada aunque todo esté configurado. VERIFICA que esté ON.',tip:'DEBE estar ON para que salga señal'},
+  enter:{t:'Enter — Confirmar valor',b:'Confirma el valor numérico ingresado. Después de presionar Enter, el generador muestra opciones de unidad (Hz, kHz, MHz, o Vpp, mVpp, Vrms). Selecciona la unidad con los botones del menú inferior de la pantalla.',tip:'Secuencia: parámetro → número → Enter → unidad'},
+  nums:{t:'Teclado numérico',b:'Para ingresar valores exactos. Flujo: presiona el parámetro (Freq, Amp, Offset) → escribe el número → Enter → selecciona unidad. Ejemplo: Freq → 1 → Enter → kHz. Amp → 2 → Enter → Vpp.',tip:'parámetro → número → Enter → unidad'},
+  knob:{t:'Perilla — Ajuste fino',b:'Gírala para ajustar el parámetro actualmente seleccionado (frecuencia, amplitud, offset) en incrementos pequeños. Más conveniente que el teclado para hacer ajustes finos sin tener que escribir valores exactos.',tip:'Selecciona el parámetro y gira para ajustar'},
+  out1:{t:'OUT 1 — Salida canal 1',b:'Conector BNC desde donde sale la señal generada. Conecta un extremo del cable BNC aquí y el otro extremo al CH 1 del osciloscopio. Este es el conector que usarás en toda la práctica 1.',tip:'Cable BNC: aquí → CH1 del osciloscopio'}
+};
+
+function oscInfo(k) {
+  const d=oscData[k]; if(!d) return;
+  const b=document.getElementById('osc-info-box');
+  b.innerHTML=`<h4>${d.t}</h4><p>${d.b}</p><span class="info-tip">→ ${d.tip}</span>`;
+}
+function genInfo(k) {
+  const d=genData[k]; if(!d) return;
+  const b=document.getElementById('gen-info-box');
+  b.innerHTML=`<h4>${d.t}</h4><p>${d.b}</p><span class="info-tip">→ ${d.tip}</span>`;
+}
+
+// Render all canvases
+function renderAllCanvases() {
+  setTimeout(() => {
+    const s=current;
+    if(s===2){animateOsc('oscDemo','ac');drawStaticSine('oscSmall','ac');}
+    else if(s===3){animateOsc('oscSmall','ac');}
+    else if(s===6){drawStaticSine('canvDC','dc');drawStaticSine('canvAC','ac');drawStaticSine('canvACDC','acdc');}
+    else if(s===7){if(!couplingMode)setCoupling('DC');}
+    else if(s===8){animateOsc('dcCanvas','dc');}
+    else if(s===9){animateOsc('acCanvas','ac');}
+    else if(s===10){animateOsc('acdcDCCanvas','acdc_dc');animateOsc('acdcACCanvas','acdc_ac');}
+    else if(s===11){animateOsc('freqCanvas','ac');}
+    else if(s===12){drawParamCanvas();}
+    else { if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;} }
+  },50);
+}
+
+// Initial render
+renderAllCanvases();
+</script>
+</body>
+</html>
